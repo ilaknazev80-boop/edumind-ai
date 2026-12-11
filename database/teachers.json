@@ -1,0 +1,273 @@
+[
+  {
+    "id": "T001",
+    "name": "Анна Иванов",
+    "department": "Экономика и управление",
+    "subjects": [
+      "Программирование",
+      "Проектная деятельность"
+    ],
+    "experience_years": 6,
+    "weekly_load_hours": 15
+  },
+  {
+    "id": "T002",
+    "name": "Елизавета Смирнов",
+    "department": "Экономика и управление",
+    "subjects": [
+      "Математика",
+      "Проектная деятельность"
+    ],
+    "experience_years": 4,
+    "weekly_load_hours": 18
+  },
+  {
+    "id": "T003",
+    "name": "Екатерина Иванов",
+    "department": "Экономика и управление",
+    "subjects": [
+      "Информационная безопасность"
+    ],
+    "experience_years": 22,
+    "weekly_load_hours": 29
+  },
+  {
+    "id": "T004",
+    "name": "Виктория Михайлова",
+    "department": "Общеобразовательные дисциплины",
+    "subjects": [
+      "Базы данных",
+      "Математика",
+      "Программирование"
+    ],
+    "experience_years": 24,
+    "weekly_load_hours": 25
+  },
+  {
+    "id": "T005",
+    "name": "Михаил Новиков",
+    "department": "Информационные технологии",
+    "subjects": [
+      "Проектная деятельность"
+    ],
+    "experience_years": 12,
+    "weekly_load_hours": 15
+  },
+  {
+    "id": "T006",
+    "name": "Даниил Алексеев",
+    "department": "Информационные технологии",
+    "subjects": [
+      "Проектная деятельность",
+      "Базы данных"
+    ],
+    "experience_years": 21,
+    "weekly_load_hours": 20
+  },
+  {
+    "id": "T007",
+    "name": "Мария Семёнов",
+    "department": "Экономика и управление",
+    "subjects": [
+      "История"
+    ],
+    "experience_years": 4,
+    "weekly_load_hours": 29
+  },
+  {
+    "id": "T008",
+    "name": "Полина Волкова",
+    "department": "Экономика и управление",
+    "subjects": [
+      "Информационная безопасность"
+    ],
+    "experience_years": 4,
+    "weekly_load_hours": 13
+  },
+  {
+    "id": "T009",
+    "name": "Екатерина Фёдорова",
+    "department": "Информационные технологии",
+    "subjects": [
+      "Проектная деятельность"
+    ],
+    "experience_years": 5,
+    "weekly_load_hours": 24
+  },
+  {
+    "id": "T010",
+    "name": "Артём Семёнов",
+    "department": "Экономика и управление",
+    "subjects": [
+      "Программирование",
+      "Базы данных"
+    ],
+    "experience_years": 13,
+    "weekly_load_hours": 18
+  },
+  {
+    "id": "T011",
+    "name": "Артём Смирнов",
+    "department": "Экономика и управление",
+    "subjects": [
+      "Программирование",
+      "Английский язык",
+      "Проектная деятельность"
+    ],
+    "experience_years": 7,
+    "weekly_load_hours": 26
+  },
+  {
+    "id": "T012",
+    "name": "Кирилл Новиков",
+    "department": "Экономика и управление",
+    "subjects": [
+      "Английский язык",
+      "Программирование",
+      "Базы данных"
+    ],
+    "experience_years": 28,
+    "weekly_load_hours": 13
+  },
+  {
+    "id": "T013",
+    "name": "Екатерина Петрова",
+    "department": "Общеобразовательные дисциплины",
+    "subjects": [
+      "Базы данных",
+      "Математика"
+    ],
+    "experience_years": 8,
+    "weekly_load_hours": 30
+  },
+  {
+    "id": "T014",
+    "name": "Михаил Соколов",
+    "department": "Экономика и управление",
+    "subjects": [
+      "История",
+      "Информационная безопасность"
+    ],
+    "experience_years": 16,
+    "weekly_load_hours": 16
+  },
+  {
+    "id": "T015",
+    "name": "Артём Попов",
+    "department": "Информационные технологии",
+    "subjects": [
+      "Английский язык",
+      "Проектная деятельность",
+      "Базы данных"
+    ],
+    "experience_years": 25,
+    "weekly_load_hours": 30
+  },
+  {
+    "id": "T016",
+    "name": "Виктория Алексеев",
+    "department": "Общеобразовательные дисциплины",
+    "subjects": [
+      "Программирование"
+    ],
+    "experience_years": 18,
+    "weekly_load_hours": 27
+  },
+  {
+    "id": "T017",
+    "name": "Даниил Петрова",
+    "department": "Информационные технологии",
+    "subjects": [
+      "Информационная безопасность"
+    ],
+    "experience_years": 7,
+    "weekly_load_hours": 25
+  },
+  {
+    "id": "T018",
+    "name": "Анастасия Смирнов",
+    "department": "Общеобразовательные дисциплины",
+    "subjects": [
+      "Английский язык",
+      "История"
+    ],
+    "experience_years": 18,
+    "weekly_load_hours": 20
+  },
+  {
+    "id": "T019",
+    "name": "Елизавета Иванов",
+    "department": "Экономика и управление",
+    "subjects": [
+      "Математика",
+      "Информационная безопасность",
+      "Английский язык"
+    ],
+    "experience_years": 26,
+    "weekly_load_hours": 20
+  },
+  {
+    "id": "T020",
+    "name": "Михаил Кузнецова",
+    "department": "Общеобразовательные дисциплины",
+    "subjects": [
+      "Программирование",
+      "История"
+    ],
+    "experience_years": 2,
+    "weekly_load_hours": 20
+  },
+  {
+    "id": "T021",
+    "name": "Никита Васильева",
+    "department": "Экономика и управление",
+    "subjects": [
+      "Проектная деятельность"
+    ],
+    "experience_years": 22,
+    "weekly_load_hours": 21
+  },
+  {
+    "id": "T022",
+    "name": "Никита Соколов",
+    "department": "Информационные технологии",
+    "subjects": [
+      "Проектная деятельность",
+      "Программирование"
+    ],
+    "experience_years": 19,
+    "weekly_load_hours": 28
+  },
+  {
+    "id": "T023",
+    "name": "Александр Морозов",
+    "department": "Общеобразовательные дисциплины",
+    "subjects": [
+      "Математика"
+    ],
+    "experience_years": 31,
+    "weekly_load_hours": 23
+  },
+  {
+    "id": "T024",
+    "name": "Полина Михайлова",
+    "department": "Информационные технологии",
+    "subjects": [
+      "Английский язык"
+    ],
+    "experience_years": 32,
+    "weekly_load_hours": 14
+  },
+  {
+    "id": "T025",
+    "name": "Даниил Егорова",
+    "department": "Информационные технологии",
+    "subjects": [
+      "Проектная деятельность",
+      "Программирование",
+      "Информационная безопасность"
+    ],
+    "experience_years": 23,
+    "weekly_load_hours": 27
+  }
+]

@@ -1,0 +1,10 @@
+{
+  "students": 300,
+  "teachers": 25,
+  "grades": 10800,
+  "attendance_records": 2700,
+  "behavior_events": 419,
+  "activities": 8,
+  "participations": 251,
+  "groups": 10
+}
