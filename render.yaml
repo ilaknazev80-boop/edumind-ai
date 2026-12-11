@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: edumind-api
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: REQUESTY_API_KEY
+        sync: false
+      - key: REQUESTY_BASE_URL
+        value: https://router.requesty.ai/v1
+      - key: REQUESTY_MODEL
+        value: openai/gpt-4o-mini
+      - key: FRONTEND_ORIGIN
+        sync: false
+  - type: web
+    name: edumind-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        sync: false
