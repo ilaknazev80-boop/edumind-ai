@@ -295,7 +295,7 @@ export default function App() {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          model: 'openai/gpt-4o-mini',
+          model: 'google/gemma-4-31b-it',
           temperature: 0.2,
           messages: [
             {
