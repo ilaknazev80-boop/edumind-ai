@@ -1,4 +1,3 @@
-
 import * as React from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -79,6 +78,22 @@ const average = (values: number[]) =>
 
 const REQUESTY_URL = 'https://router.requesty.ai/v1/chat/completions';
 const REQUESTY_API_KEY = import.meta.env.VITE_REQUESTY_API_KEY as string | undefined;
+
+// Бесплатные модели Requesty. Перебираются по порядку, если провайдер отвечает 429/5xx.
+const MODELS = [
+  'nvidia/nemotron-3-super-120b-a12b',
+  'nvidia/nemotron-3-nano-30b-a3b',
+  'nvidia/nemotron-3-ultra-550b-a55b',
+  'google/gemma-4-31b-it'
+];
+
+const SYSTEM_PROMPT =
+  'Ты аналитический помощник учебного заведения. Отвечай по-русски, кратко и по делу, ' +
+  'используй только предоставленные данные, не выдумывай факты и числа. ' +
+  'Если данных недостаточно — прямо скажи. Не принимай решения об отчислении: ' +
+  'выявляй факторы риска и рекомендуй проверку человеком. Все данные синтетические.';
+
+const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 
 function studentStats(student: any): Student {
   const grades = gradesData.filter(g => g.student_id === student.id);
@@ -193,6 +208,78 @@ const teachersAll: Teacher[] = teachersData.map(t => {
   };
 });
 
+// Компактный контекст для ИИ: строки через «|» вместо JSON — в 3–4 раза меньше токенов.
+const AI_CONTEXT = [
+  `ОБЗОР: студентов ${overviewData.students}, преподавателей ${overviewData.teachers}, групп ${overviewData.groups}, ` +
+    `средний балл ${overviewData.averageGrade}, посещаемость ${overviewData.attendanceRate}%, ` +
+    `участников мероприятий ${overviewData.activityParticipants}, в зоне риска ${overviewData.riskCount}.`,
+  `ОЦЕНКИ (балл: количество): ${overviewData.gradeDistribution.map(g => `${g.grade}: ${g.count}`).join(', ')}`,
+  `ПО МЕСЯЦАМ (месяц|посещаемость %|средний балл):\n` +
+    overviewData.monthlyTrend.map(m => `${m.month}|${m.attendance}|${m.averageGrade}`).join('\n'),
+  `СТУДЕНТЫ (id|имя|группа|средний балл|динамика оценок|посещаемость %|пропусков|уровень риска|мероприятий):\n` +
+    studentsAll
+      .map(s => `${s.id}|${s.name}|${s.group}|${s.averageGrade}|${s.gradeDelta}|${s.attendanceRate}|${s.missedLessons}|${s.riskLevel}|${s.activitiesCount}`)
+      .join('\n'),
+  `МЕРОПРИЯТИЯ (id|название|категория|дата|участников):\n` +
+    activitiesAll.map(a => `${a.id}|${a.name}|${a.category}|${a.date}|${a.participants}`).join('\n'),
+  `ПРЕПОДАВАТЕЛИ (id|имя|кафедра|дисциплины|стаж лет|средний балл|оценок выставлено):\n` +
+    teachersAll
+      .map(t => `${t.id}|${t.name}|${t.department}|${t.subjects.join(', ')}|${t.experience_years}|${t.averageGrade}|${t.gradeCount}`)
+      .join('\n')
+].join('\n\n');
+
+async function callRequesty(question: string): Promise<string> {
+  let lastError = 'неизвестная ошибка';
+
+  for (const model of MODELS) {
+    // две попытки на модель: при 429 ждём и пробуем ещё раз, потом идём к следующей модели
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const response = await fetch(REQUESTY_URL, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${REQUESTY_API_KEY}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            model,
+            temperature: 0.2,
+            max_tokens: 1200,
+            messages: [
+              { role: 'system', content: `${SYSTEM_PROMPT}\n\nДАННЫЕ:\n${AI_CONTEXT}` },
+              { role: 'user', content: question }
+            ]
+          })
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (response.ok) {
+          const text = data.choices?.[0]?.message?.content;
+          if (text && String(text).trim()) return String(text).trim();
+          lastError = `${model}: пустой ответ`;
+          break; // пустой ответ — сразу следующая модель
+        }
+
+        lastError = `${model}: ${data.error?.message || data.message || `HTTP ${response.status}`}`;
+
+        // 401/403 — проблема с ключом, перебирать модели бессмысленно
+        if (response.status === 401 || response.status === 403) {
+          throw new Error(lastError);
+        }
+        // 429 и 5xx — подождать и повторить / перейти к следующей модели
+        if (attempt === 0) await sleep(1500);
+      } catch (err: any) {
+        if (err?.message === lastError) throw err;
+        lastError = `${model}: ${err?.message || 'сетевая ошибка'}`;
+        break;
+      }
+    }
+  }
+
+  throw new Error(`Все бесплатные модели сейчас недоступны. Последняя ошибка: ${lastError}`);
+}
+
 export default function App() {
   const [page, setPage] = useState('overview');
   const [overview, setOverview] = useState<Overview | null>(null);
@@ -261,79 +348,14 @@ export default function App() {
     }
 
     try {
-      const context = {
-        overview: overviewData,
-        students: studentsAll.map(({
-          id,
-          name,
-          group,
-          averageGrade,
-          gradeDelta,
-          attendanceRate,
-          missedLessons,
-          riskLevel,
-          activitiesCount
-        }) => ({
-          id,
-          name,
-          group,
-          averageGrade,
-          gradeDelta,
-          attendanceRate,
-          missedLessons,
-          riskLevel,
-          activitiesCount
-        })),
-        activities: activitiesAll,
-        teachers: teachersAll
-      };
-
-      const response = await fetch(REQUESTY_URL, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${REQUESTY_API_KEY}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          model: 'google/gemma-4-31b-it',
-          temperature: 0.2,
-          messages: [
-            {
-              role: 'system',
-              content: 'Ты аналитический помощник учебного заведения. Отвечай по-русски, используй только предоставленный контекст, не выдумывай факты и числа. Если данных недостаточно — прямо скажи. Не принимай решения об отчислении: выявляй факторы риска и рекомендуй проверку человеком. Все данные синтетические.'
-            },
-            {
-              role: 'user',
-              content: `Данные для анализа JSON: ${JSON.stringify(context)}. Вопрос: ${q}`
-            }
-          ]
-        })
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          data.error?.message ||
-          data.message ||
-          `Requesty HTTP ${response.status}`
-        );
-      }
-
-      setMessages(m => [
-        ...m,
-        {
-          role: 'assistant',
-          text: data.choices?.[0]?.message?.content ||
-            'Модель вернула пустой ответ.'
-        }
-      ]);
+      const answer = await callRequesty(q);
+      setMessages(m => [...m, { role: 'assistant', text: answer }]);
     } catch (err: any) {
       setMessages(m => [
         ...m,
         {
           role: 'assistant',
-          text: `Ошибка Requesty: ${err.message}. Проверьте настройки API и поддержку CORS.`
+          text: `Ошибка ИИ: ${err.message}. Попробуйте ещё раз через минуту.`
         }
       ]);
     } finally {
