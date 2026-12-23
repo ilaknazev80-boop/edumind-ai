@@ -280,6 +280,40 @@ async function callRequesty(question: string): Promise<string> {
   throw new Error(`Все бесплатные модели сейчас недоступны. Последняя ошибка: ${lastError}`);
 }
 
+function renderInline(text: string): React.ReactNode[] {
+  const pattern = /(\\*\\*[^*]+\\*\\*|\\*[^*]+\\*|`[^`]+`)/g;
+  return text.split(pattern).filter(Boolean).map((part, index) => {
+    if (part.startsWith('**') && part.endsWith('**')) return <strong key={index}>{part.slice(2, -2)}</strong>;
+    if (part.startsWith('*') && part.endsWith('*')) return <em key={index}>{part.slice(1, -1)}</em>;
+    if (part.startsWith('`') && part.endsWith('`')) return <code key={index}>{part.slice(1, -1)}</code>;
+    return <React.Fragment key={index}>{part}</React.Fragment>;
+  });
+}
+
+function MessageContent({ text }: { text: string }) {
+  const lines = text.replace(/\\r/g, '').split('\\n');
+  const blocks: React.ReactNode[] = [];
+  let list: string[] = [];
+  const flushList = () => {
+    if (list.length) {
+      blocks.push(<ul key={'list-' + blocks.length}>{list.map((item, i) => <li key={i}>{renderInline(item)}</li>)}</ul>);
+      list = [];
+    }
+  };
+  lines.forEach((raw, index) => {
+    const line = raw.trim();
+    if (!line) { flushList(); return; }
+    const bullet = line.match(/^(?:[-*•]|\\d+[.)])\\s+(.+)$/);
+    if (bullet) { list.push(bullet[1]); return; }
+    flushList();
+    const heading = line.match(/^#{1,3}\\s+(.+)$/);
+    if (heading) blocks.push(<h4 key={index}>{renderInline(heading[1])}</h4>);
+    else blocks.push(<p key={index}>{renderInline(line.replace(/^[-*]+\\s*/, ''))}</p>);
+  });
+  flushList();
+  return <div className='message-content'>{blocks}</div>;
+}
+
 export default function App() {
   const [page, setPage] = useState('overview');
   const [overview, setOverview] = useState<Overview | null>(null);
@@ -298,7 +332,7 @@ export default function App() {
   const [messages, setMessages] = useState<{ role: string; text: string }[]>([
     {
       role: 'assistant',
-      text: 'Здравствуйте! Я EduMind AI. Могу анализировать успеваемость, посещаемость, поведение, активность студентов и преподавательские показатели. Задайте вопрос по демонстрационной базе.'
+      text: 'Здравствуйте! Я «Вектор успеваемости». Могу анализировать успеваемость, посещаемость, поведение, активность студентов и преподавательские показатели. Задайте вопрос по демонстрационной базе.'
     }
   ]);
 
@@ -376,7 +410,7 @@ export default function App() {
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-icon"><BrainCircuit size={22} /></div>
-          <div><b>EduMind</b><span>AI ANALYTICS</span></div>
+          <div><b>Вектор</b><span>УСПЕВАЕМОСТИ</span></div>
         </div>
 
         <div className="nav-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
@@ -427,7 +461,7 @@ export default function App() {
                 <section className="welcome">
                   <div>
                     <div className="eyebrow light">ПАНЕЛЬ УПРАВЛЕНИЯ</div>
-                    <h2>Добро пожаловать в EduMind AI</h2>
+                    <h2>Добро пожаловать в «Вектор успеваемости»</h2>
                     <p>Сводная картина учебного процесса на основе демонстрационных данных.</p>
                   </div>
                   <div className="welcome-mark"><BrainCircuit size={54} /></div>
@@ -646,7 +680,7 @@ export default function App() {
                   <div className="chat-head">
                     <div className="online-dot" />
                     <div>
-                      <b>EduMind Assistant</b>
+                      <b>Вектор успеваемости · ИИ-помощник</b>
                       <span>Анализ синтетической базы данных</span>
                     </div>
                     <span className="tag">Requesty AI</span>
@@ -658,7 +692,7 @@ export default function App() {
                         <div className="message-avatar">
                           {m.role === 'assistant' ? <BrainCircuit size={16} /> : 'Вы'}
                         </div>
-                        <div className="bubble">{m.text}</div>
+                        <div className="bubble">{m.role === "assistant" ? <MessageContent text={m.text} /> : m.text}</div>
                       </div>
                     ))}
 
